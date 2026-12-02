@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Class Expectations Check-In</title>
+  <title>Hosford Middle School · Class Expectations Check-In</title>
+  <link rel="icon" type="image/jpeg" href="hosford-logo.jpg" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -12,13 +13,15 @@
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 11l3 3L22 4" />
-            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-          </svg>
-        </div>
+        <img
+          src="hosford-logo.jpg"
+          alt="Hosford Middle School Husky logo"
+          class="brand-logo"
+          width="52"
+          height="52"
+        />
         <div>
+          <div class="brand-school">Hosford Middle School</div>
           <h1 class="brand-title">Class Expectations Check-In</h1>
           <p class="brand-subtitle" id="header-date-label">Daily Student Self-Rating &amp; Class Totals</p>
         </div>
@@ -129,7 +132,7 @@
       <form id="checkin-form" novalidate>
         <!-- Essential Question Card -->
         <section class="card eq-card" aria-labelledby="eq-heading">
-          <div class="eq-eyebrow">Essential Question</div>
+          <div class="eq-eyebrow">Hosford Middle School · Essential Question</div>
           <h2 id="eq-heading" class="eq-title">EQ: How can we work together to earn class rewards?</h2>
           <label for="eq-answer" class="sr-only">Your answer to the Essential Question</label>
           <textarea

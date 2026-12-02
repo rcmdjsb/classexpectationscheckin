@@ -31,6 +31,7 @@ ALLOWED_STATIC_FILES = {
     "/styles.css": "styles.css",
     "/app.js": "app.js",
     "/rubric-data.js": "rubric-data.js",
+    "/hosford-logo.jpg": "hosford-logo.jpg",
 }
 
 
