@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class Expectations Check-In</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Class Expectations Check-In</h1>
+          <p class="brand-subtitle" id="header-date-label">Daily Student Self-Rating &amp; Class Totals</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <span class="sync-pill" id="sync-status-pill" title="Storage mode">
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span id="sync-status-text">Local Browser</span>
+        </span>
+
+        <nav class="view-switcher" aria-label="Application views" id="view-switcher">
+          <button
+            type="button"
+            class="view-tab is-active"
+            id="tab-student"
+            data-view="student"
+            aria-pressed="true"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+            </svg>
+            Student Check-In
+          </button>
+          <button
+            type="button"
+            class="view-tab"
+            id="tab-teacher"
+            data-view="teacher"
+            aria-pressed="false"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="20" x2="18" y2="10" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="6" y1="20" x2="6" y2="14" />
+            </svg>
+            Class Totals Dashboard
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-main">
+    <!-- =========================================================
+         VIEW 1: STUDENT CHECK-IN VIEW (ZERO LOGIN REQUIRED)
+         ========================================================= -->
+    <section id="student-view" class="view-section" aria-label="Student Check-In">
+      <!-- Top Bar: Period Selector + Optional Nickname -->
+      <section class="card student-topbar-card" aria-label="Class period and student info">
+        <div class="topbar-grid">
+          <fieldset class="period-fieldset">
+            <legend class="field-label">
+              Select Your Class Period <span class="req-badge">Required</span>
+            </legend>
+            <div class="period-pills" id="student-period-pills" role="radiogroup" aria-label="Class Period">
+              <!-- Populated by JS: Periods 1–7 -->
+            </div>
+          </fieldset>
+
+          <div class="nickname-field">
+            <label class="field-label" for="student-nickname">
+              Nickname or Initials <span class="opt-badge">Optional · No Login</span>
+            </label>
+            <input
+              type="text"
+              id="student-nickname"
+              name="nickname"
+              class="text-input"
+              maxlength="32"
+              autocomplete="off"
+              placeholder="e.g., Alex M. or A.M. (leave blank to stay anonymous)"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- Lock / Already Submitted Banner (shown when localStorage lock is active for selected period) -->
+      <section id="locked-banner" class="card locked-card" hidden aria-live="polite">
+        <div class="locked-header">
+          <div class="locked-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+          </div>
+          <div class="locked-copy">
+            <h2 id="locked-title">Check-In Submitted!</h2>
+            <p id="locked-subtitle">This Chromebook has already submitted a rating for this period today.</p>
+          </div>
+          <div class="locked-score-chip" id="locked-score-chip">12 / 12</div>
+        </div>
+
+        <div class="locked-summary" id="locked-summary"></div>
+
+        <div class="locked-actions">
+          <p class="locked-hint">
+            Different class period? Pick another period above.
+          </p>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-request-unlock">
+            Shared Chromebook? Teacher Unlock (PIN)
+          </button>
+        </div>
+      </section>
+
+      <!-- Main Check-In Form -->
+      <form id="checkin-form" novalidate>
+        <!-- Essential Question Card -->
+        <section class="card eq-card" aria-labelledby="eq-heading">
+          <div class="eq-eyebrow">Essential Question</div>
+          <h2 id="eq-heading" class="eq-title">EQ: How can we work together to earn class rewards?</h2>
+          <label for="eq-answer" class="sr-only">Your answer to the Essential Question</label>
+          <textarea
+            id="eq-answer"
+            name="eqAnswer"
+            class="eq-textarea"
+            rows="3"
+            maxlength="300"
+            required
+            placeholder="Write 1–2 sentences: What did our class do well today, or what can we do together tomorrow to earn class rewards?"
+          ></textarea>
+          <div class="eq-footer">
+            <span class="field-error" id="eq-error" role="alert" hidden>
+              Please write a short answer to the Essential Question before submitting.
+            </span>
+            <span class="char-count" id="eq-char-count">0 / 300</span>
+          </div>
+        </section>
+
+        <!-- Instructions Strip -->
+        <div class="instructions-strip">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
+          <span>
+            For each standard below, <strong>pick one overall rating level</strong> (HP, PR, CP, or DP) and
+            <strong>check off the observable indicators</strong> you saw our class do today.
+          </span>
+        </div>
+
+        <!-- 3 Interactive Rubric Standard Cards -->
+        <div id="standards-container" class="standards-stack">
+          <!-- Rendered dynamically from window.RUBRIC_CONFIG -->
+        </div>
+
+        <!-- Validation Summary Banner -->
+        <div id="form-validation-banner" class="validation-banner" role="alert" hidden></div>
+
+        <!-- Spacer so sticky bar never overlaps last card -->
+        <div class="sticky-spacer" aria-hidden="true"></div>
+
+        <!-- Sticky Live Total & Submit Bar -->
+        <div class="score-dock" id="score-dock">
+          <div class="score-dock-inner">
+            <div class="score-summary-group">
+              <div class="score-total-box" aria-live="polite">
+                <span class="score-total-label">Live Personal Total</span>
+                <div class="score-total-value">
+                  <span id="live-total-number">0</span><span class="score-total-max"> / 12</span>
+                </div>
+              </div>
+
+              <div class="score-progress-wrap">
+                <div class="score-breakdown" id="live-score-breakdown">
+                  <!-- Chips for Start / During / End -->
+                </div>
+                <div class="score-meter-track" aria-hidden="true">
+                  <div class="score-meter-fill" id="live-score-meter" style="width: 0%"></div>
+                </div>
+                <span class="score-tier-label" id="live-tier-label">Rate all 3 standards to calculate your class total</span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-submit" id="btn-submit-rating">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="22" y1="2" x2="11" y2="13" />
+                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+              </svg>
+              Submit Class Rating
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- =========================================================
+         VIEW 2: LIVE CLASS TOTALS DASHBOARD VIEW (CLASSROOM DISPLAY)
+         ========================================================= -->
+    <section id="teacher-view" class="view-section" aria-label="Live Class Totals Dashboard" hidden>
+      <!-- Dashboard Header & Filters Toolbar -->
+      <section class="card teacher-toolbar-card">
+        <div class="teacher-toolbar-top">
+          <div>
+            <div class="dashboard-title-row">
+              <h2 class="section-heading">Live Class Totals Dashboard</h2>
+              <span class="pin-status-badge" id="teacher-pin-badge">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                <span id="teacher-pin-badge-text">Display Mode (PIN to Manage)</span>
+              </span>
+            </div>
+            <p class="section-subheading">
+              Live classroom display of period totals, rubric averages, reward progress, and student EQ ideas.
+            </p>
+          </div>
+
+          <div class="toolbar-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-projector-mode" aria-pressed="false">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+              </svg>
+              <span id="projector-btn-label">Projector Mode</span>
+            </button>
+
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-student-link">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+              Copy Student Link
+            </button>
+
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Export CSV
+            </button>
+
+            <button type="button" class="btn btn-primary btn-sm" id="btn-teacher-pin-toggle">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              <span id="teacher-pin-btn-label">Teacher Manage (PIN)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PIN-Protected Teacher Management Drawer (hidden until PIN 2026 is entered) -->
+        <div id="teacher-manage-bar" class="teacher-manage-bar" hidden>
+          <div class="manage-bar-left">
+            <span class="manage-bar-title">Teacher Controls Unlocked</span>
+            <label class="manage-field">
+              <span>Reward Goal (pts):</span>
+              <input type="number" id="reward-points-goal-input" class="text-input text-input-xs" min="12" max="5000" step="10" value="100" />
+            </label>
+            <label class="manage-field">
+              <span>Reward Label:</span>
+              <input type="text" id="reward-name-input" class="text-input text-input-xs" maxlength="40" placeholder="e.g., Free Friday / Music Time" />
+            </label>
+          </div>
+          <div class="manage-bar-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-load-sample">
+              Load Sample Data
+            </button>
+            <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-open-reset">
+              Reset / Manage Periods
+            </button>
+          </div>
+        </div>
+
+        <div class="teacher-filters-row">
+          <div class="period-filter-tabs" id="teacher-period-tabs" role="tablist" aria-label="Filter by Class Period">
+            <!-- Populated by JS: All Periods + Periods 1–7 -->
+          </div>
+
+          <div class="date-filter-wrap">
+            <div class="date-quick-pills" role="group" aria-label="Quick date filters">
+              <button type="button" class="quick-pill is-active" id="btn-date-today">Today</button>
+              <button type="button" class="quick-pill" id="btn-date-all">All Dates</button>
+            </div>
+            <label for="teacher-date-picker" class="sr-only">Choose specific date</label>
+            <input type="date" id="teacher-date-picker" class="select-input date-input" title="Filter by specific date" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Empty State (shown when selected filter has 0 responses) -->
+      <section id="teacher-empty-state" class="card empty-state-card" hidden>
+        <div class="empty-state-icon" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </div>
+        <h3 id="empty-state-title">No Student Check-Ins Yet</h3>
+        <p id="empty-state-desc">
+          Have students submit their check-in from the Student View, or unlock Teacher Manage (PIN: 2026) to load classroom sample data.
+        </p>
+        <div class="empty-state-actions">
+          <button type="button" class="btn btn-primary" id="btn-empty-load-sample">
+            Load Sample Classroom Data (PIN)
+          </button>
+          <button type="button" class="btn btn-secondary" id="btn-empty-go-student">
+            Go to Student Check-In
+          </button>
+        </div>
+      </section>
+
+      <!-- Live Classroom Display Content -->
+      <div id="teacher-dashboard-content">
+        <!-- Row 1: Combined Class Total (/12.0), Students Checked In, & All 3 Standard Averages (/4.0) -->
+        <section class="scores-hero-grid" aria-label="Class average scores and student count">
+          <article class="card kpi-card kpi-primary">
+            <div class="kpi-label">Combined Class Total</div>
+            <div class="kpi-value" id="kpi-avg-score">—</div>
+            <div class="kpi-meter-track" aria-hidden="true">
+              <div class="kpi-meter-fill" id="kpi-avg-meter" style="width: 0%"></div>
+            </div>
+            <div class="kpi-meta" id="kpi-combined-meta">Average score out of 12.0</div>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-label">Students Checked In</div>
+            <div class="kpi-value" id="kpi-total-count">0</div>
+            <div class="kpi-meta" id="kpi-period-scope">Selected period &amp; date</div>
+          </article>
+
+          <article class="card kpi-card std-mini-card">
+            <div class="kpi-label">1. Starting Class</div>
+            <div class="kpi-value" id="kpi-std-starting">—</div>
+            <div class="mini-std-track" aria-hidden="true">
+              <div class="mini-std-fill" id="kpi-bar-starting" style="width: 0%"></div>
+            </div>
+            <div class="kpi-meta" id="kpi-meta-starting">Average out of 4.0</div>
+          </article>
+
+          <article class="card kpi-card std-mini-card">
+            <div class="kpi-label">2. During Class</div>
+            <div class="kpi-value" id="kpi-std-during">—</div>
+            <div class="mini-std-track" aria-hidden="true">
+              <div class="mini-std-fill" id="kpi-bar-during" style="width: 0%"></div>
+            </div>
+            <div class="kpi-meta" id="kpi-meta-during">Average out of 4.0</div>
+          </article>
+
+          <article class="card kpi-card std-mini-card">
+            <div class="kpi-label">3. End of Class</div>
+            <div class="kpi-value" id="kpi-std-end">—</div>
+            <div class="mini-std-track" aria-hidden="true">
+              <div class="mini-std-fill" id="kpi-bar-end" style="width: 0%"></div>
+            </div>
+            <div class="kpi-meta" id="kpi-meta-end">Average out of 4.0</div>
+          </article>
+        </section>
+
+        <!-- Row 2: Cumulative Class Reward Progress Bar -->
+        <section class="card reward-progress-card" id="reward-progress-card" aria-labelledby="reward-progress-heading">
+          <div class="reward-header">
+            <div>
+              <div class="reward-eyebrow" id="reward-eyebrow">Class Reward Tracker</div>
+              <h3 id="reward-progress-heading" class="card-title">Cumulative Class Reward Progress</h3>
+            </div>
+            <div class="reward-numbers">
+              <span class="reward-points-big" id="reward-points-current">0</span>
+              <span class="reward-points-goal" id="reward-points-goal-text">/ 100 pts</span>
+              <span class="reward-pct-badge" id="reward-pct-badge">0%</span>
+            </div>
+          </div>
+
+          <div class="reward-bar-track" role="progressbar" id="reward-progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="reward-bar-fill" id="reward-bar-fill" style="width: 0%"></div>
+            <span class="reward-tick" style="left: 25%" aria-hidden="true"></span>
+            <span class="reward-tick" style="left: 50%" aria-hidden="true"></span>
+            <span class="reward-tick" style="left: 75%" aria-hidden="true"></span>
+          </div>
+
+          <div class="reward-footer">
+            <span class="reward-status-text" id="reward-status-text">Submit student check-ins to earn points toward the class reward!</span>
+            <span class="reward-meta-right" id="reward-meta-right"></span>
+          </div>
+        </section>
+
+        <!-- Row 3: Most-Checked & Least-Checked Rubric Indicators Spotlight -->
+        <section class="indicators-spotlight-grid" aria-label="Most-checked and least-checked rubric indicators">
+          <article class="card spotlight-card spotlight-most">
+            <div class="card-header-row compact-header">
+              <div>
+                <h3 class="card-title">Most-Checked Rubric Indicators</h3>
+                <p class="card-subtitle">Specific behaviors students noticed most often (earning or costing points).</p>
+              </div>
+              <span class="spotlight-pill pill-most">Top Observed</span>
+            </div>
+            <ul class="indicator-freq-list" id="most-checked-list">
+              <!-- Populated by JS -->
+            </ul>
+          </article>
+
+          <article class="card spotlight-card spotlight-least">
+            <div class="card-header-row compact-header">
+              <div>
+                <h3 class="card-title">Least-Checked Rubric Indicators</h3>
+                <p class="card-subtitle">Behaviors rarely or not checked today — helpful for class goal-setting.</p>
+              </div>
+              <span class="spotlight-pill pill-least">Least Observed</span>
+            </div>
+            <ul class="indicator-freq-list" id="least-checked-list">
+              <!-- Populated by JS -->
+            </ul>
+          </article>
+        </section>
+
+        <!-- Row 4: Scrollable EQ Feed + Period-by-Period Totals Side-by-Side on Wide Screens -->
+        <section class="feed-and-periods-grid">
+          <!-- Scrollable Student EQ Answers Feed -->
+          <section class="card eq-feed-card" aria-labelledby="eq-wall-heading">
+            <div class="card-header-row compact-header">
+              <div>
+                <h3 id="eq-wall-heading" class="card-title">
+                  EQ Feed: “How can we work together to earn class rewards?”
+                </h3>
+                <p class="card-subtitle" id="eq-wall-subtitle">Scrollable feed of student ideas and reflections.</p>
+              </div>
+              <label class="toggle-inline">
+                <input type="checkbox" id="toggle-hide-names" />
+                <span>Hide names</span>
+              </label>
+            </div>
+            <div class="eq-feed-scroll" id="eq-wall-grid" tabindex="0" aria-label="Scrollable feed of student EQ answers">
+              <!-- Populated by JS -->
+            </div>
+          </section>
+
+          <!-- Period-by-Period Comparison Strip -->
+          <section class="card" aria-labelledby="period-compare-heading">
+            <div class="card-header-row compact-header">
+              <div>
+                <h3 id="period-compare-heading" class="card-title">Class Totals by Period (P1–P7)</h3>
+                <p class="card-subtitle">Click any period to filter the live display.</p>
+              </div>
+            </div>
+            <div class="period-bars-grid" id="period-comparison-grid">
+              <!-- Populated by JS -->
+            </div>
+          </section>
+        </section>
+
+        <!-- Row 5: Detailed Breakdown per Standard (Distributions + Indicators) -->
+        <section aria-labelledby="standards-breakdown-heading">
+          <h3 id="standards-breakdown-heading" class="sr-only">Rubric Standard Breakdown</h3>
+          <div class="standards-analytics-grid" id="standards-analytics-grid">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- Row 6: Individual Submissions Table (hidden in Projector Mode) -->
+        <section class="card table-card" aria-labelledby="submissions-table-heading">
+          <div class="card-header-row">
+            <div>
+              <h3 id="submissions-table-heading" class="card-title">Individual Check-Ins</h3>
+              <p class="card-subtitle">All submitted student ratings for the current filter.</p>
+            </div>
+            <div class="table-search-wrap">
+              <label for="table-search-input" class="sr-only">Search submissions</label>
+              <input
+                type="search"
+                id="table-search-input"
+                class="text-input text-input-sm"
+                placeholder="Search EQ answer or name..."
+              />
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Time</th>
+                  <th scope="col">Period</th>
+                  <th scope="col">Student</th>
+                  <th scope="col">Starting</th>
+                  <th scope="col">During</th>
+                  <th scope="col">End</th>
+                  <th scope="col">Total</th>
+                  <th scope="col">Essential Question Answer</th>
+                  <th scope="col" class="col-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="submissions-table-body">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- Native Modal Dialog for Confirmations (Reset / Delete) -->
+  <dialog id="confirm-dialog" class="modal-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-desc">
+    <form method="dialog" class="dialog-content">
+      <h3 id="dialog-title" class="dialog-title">Confirm Action</h3>
+      <p id="dialog-desc" class="dialog-desc"></p>
+      <div id="dialog-extra" class="dialog-extra"></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" id="dialog-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="dialog-confirm">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Native Modal Dialog for Teacher PIN Verification -->
+  <dialog id="pin-dialog" class="modal-dialog pin-modal" aria-labelledby="pin-dialog-title" aria-describedby="pin-dialog-desc">
+    <form id="pin-form" class="dialog-content" novalidate>
+      <div class="pin-modal-header">
+        <div class="pin-lock-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+        </div>
+        <div>
+          <h3 id="pin-dialog-title" class="dialog-title">Enter Teacher PIN</h3>
+          <p id="pin-dialog-desc" class="dialog-desc">Enter the teacher PIN to manage periods, reward goals, or reset data.</p>
+        </div>
+      </div>
+
+      <label for="pin-input" class="field-label">Teacher PIN <span class="opt-badge">Default: 2026</span></label>
+      <input
+        type="password"
+        id="pin-input"
+        class="text-input pin-input"
+        inputmode="numeric"
+        maxlength="8"
+        autocomplete="off"
+        placeholder="••••"
+        required
+      />
+      <p id="pin-error" class="pin-error" role="alert" hidden>Incorrect PIN. Default teacher PIN is 2026.</p>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" id="pin-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="pin-submit">Unlock Controls</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Toast Notification Region -->
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="rubric-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

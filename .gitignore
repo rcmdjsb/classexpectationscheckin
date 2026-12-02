@@ -1,0 +1,11 @@
+# Local SQLite classroom check-in database (student data)
+checkin_data.db
+*.db
+*.db-journal
+
+# macOS & Python artifacts
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+.env
